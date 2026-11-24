@@ -692,8 +692,6 @@ export const DataLab: React.FC<DataLabProps> = ({ data }) => {
               <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-ink">electronics_data_corrected.csv</code>
               <span className="mx-2">·</span>
               <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-ink">Seoul_Electronics_Dataset.xlsx</code>
-              <span className="mx-2">·</span>
-              Downloaded 2026/10/02
             </p>
           </div>
 
@@ -761,11 +759,10 @@ export const DataLab: React.FC<DataLabProps> = ({ data }) => {
           </form>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 border-t border-line pt-4">
+        <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4 border-t border-line pt-4">
           <Stat size="sm" label="Dimensions" value="1,637 × 55" sub="rows × columns" tone="accent" />
-          <Stat size="sm" label="Expected Grid" value="1,650 cells" sub="25 × 3 × 22 quarters" />
-          <Stat size="sm" label="Missing Cells" value="13 (0.79%)" sub="Kept NA, never 0" tone="warn" />
-          <Stat size="sm" label="Nulls / Dupes" value="0 / 0" sub="Clean schema keys" tone="pos" />
+          <Stat size="sm" label="Time Span" value="22 Quarters" sub="2021 Q1 – 2026 Q2" />
+          <Stat size="sm" label="Market Grid" value="25 × 3" sub="districts × categories" />
           <Stat size="sm" label="Matched Pairs" value="74 / 75" sub="11 qualifying pilots" />
         </div>
       </Card>

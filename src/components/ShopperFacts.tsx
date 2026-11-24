@@ -57,6 +57,48 @@ export const ShopperFactsSection: React.FC<{ data: SeoulDataSet }> = ({ data }) 
       }
     }
 
+    // 7. Yeongdeungpo youth & late-night exception (H1 2026)
+    const ydpCats = Object.values(data.district_summaries['Yeongdeungpo-gu']?.categories || {});
+    let ydpYouth = 0;
+    let ydpAgeTot = 0;
+    let ydpNight = 0;
+    let ydpTimeTot = 0;
+    for (const c of ydpCats) {
+      ydpYouth += c.age_20s + c.age_30s;
+      ydpAgeTot += c.age_10s + c.age_20s + c.age_30s + c.age_40s + c.age_50s + c.age_60s;
+      ydpNight += c.t_21_24 + c.t_00_06;
+      ydpTimeTot += c.t_00_06 + c.t_06_11 + c.t_11_14 + c.t_14_17 + c.t_17_21 + c.t_21_24;
+    }
+
+    // 8. Guro corporate / B2B unattributed share (H1 2026)
+    const guroCats = Object.values(data.district_summaries['Guro-gu']?.categories || {});
+    let guroH1 = 0;
+    let guroMF = 0;
+    for (const c of guroCats) {
+      guroH1 += c.quarters
+        .filter((q) => q.q === '20261' || q.q === '20262')
+        .reduce((s, q) => s + q.sales, 0);
+      guroMF += c.male_sales + c.female_sales;
+    }
+
+    // 9. Full-year Q1–Q4 seasonality (2021–2025) for Computers & Mobile
+    const compQ = [0, 0, 0, 0];
+    const mobQ = [0, 0, 0, 0];
+    for (const d of Object.values(data.district_summaries)) {
+      for (const q of d.categories[COMPUTERS]?.quarters || []) {
+        if (q.q >= '20211' && q.q <= '20254') {
+          compQ[Number(q.q[4]) - 1] += q.sales;
+        }
+      }
+      for (const q of d.categories['Mobile Phones']?.quarters || []) {
+        if (q.q >= '20211' && q.q <= '20254') {
+          mobQ[Number(q.q[4]) - 1] += q.sales;
+        }
+      }
+    }
+    const compQTot = compQ.reduce((a, b) => a + b, 0) || 1;
+    const mobQTot = mobQ.reduce((a, b) => a + b, 0) || 1;
+
     return {
       comp,
       mob,
@@ -64,6 +106,11 @@ export const ShopperFactsSection: React.FC<{ data: SeoulDataSet }> = ({ data }) 
       allMaturePct: Math.round((allMature / (allAgeTot || 1)) * 100),
       seongdongTicket: Math.round(seongdong?.avg_sale_2026 || 22136),
       ticketRatio: mob.avgTicket > 0 ? Math.round(app.avgTicket / mob.avgTicket) : 10,
+      ydpYouthPct: Math.round((ydpYouth / (ydpAgeTot || 1)) * 100),
+      ydpNightPct: Math.round((ydpNight / (ydpTimeTot || 1)) * 100),
+      guroB2bPct: Math.round(((guroH1 - guroMF) / (guroH1 || 1)) * 100),
+      compQShares: compQ.map((v) => Math.round((v / compQTot) * 100)),
+      mobQ3Pct: Math.round((mobQ[2] / mobQTot) * 100),
     };
   }, [data]);
 
@@ -294,6 +341,135 @@ export const ShopperFactsSection: React.FC<{ data: SeoulDataSet }> = ({ data }) 
 
           <p className="mt-3 text-[0.9375rem] font-semibold text-ink leading-snug">
             Seongdong shoppers spend ~₩22K per trip — ideal for impulse pop-up gear.
+          </p>
+        </Card>
+
+        {/* 7. YEONGDEUNGPO YOUTH & LATE-NIGHT POCKET */}
+        <Card className="p-6 flex flex-col items-center text-center justify-between">
+          <div className="w-full h-36 flex items-center justify-center">
+            <svg viewBox="0 0 240 130" className="w-full h-full max-w-[240px]" aria-hidden>
+              <circle cx="120" cy="66" r="54" fill="var(--surface-2)" />
+
+              {/* Youth Silhouette (Left) */}
+              <g transform="translate(46, 30)">
+                <circle cx="24" cy="14" r="11" fill="var(--series-2)" />
+                <path d="M8 38 C8 26, 40 26, 40 38 L38 74 L10 74 Z" fill="var(--series-2)" />
+                <text x="24" y="54" textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--on-accent)">
+                  {stats.ydpYouthPct}%
+                </text>
+                <text x="24" y="67" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="var(--on-accent)">
+                  20s–30s
+                </text>
+              </g>
+
+              {/* Late-Night Clock (Right) */}
+              <g transform="translate(128, 32)">
+                <circle cx="32" cy="34" r="28" fill="var(--ink)" />
+                <circle cx="32" cy="34" r="23" fill="var(--warn)" opacity="0.92" />
+                <text x="32" y="34" textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--ink)">
+                  {stats.ydpNightPct}%
+                </text>
+                <text x="32" y="47" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="var(--ink)">
+                  9PM–6AM
+                </text>
+              </g>
+            </svg>
+          </div>
+
+          <p className="mt-3 text-[0.9375rem] font-semibold text-ink leading-snug">
+            In Yeongdeungpo, {stats.ydpYouthPct}% of shoppers are aged 20–39 — and {stats.ydpNightPct}% buy after 9 PM.
+          </p>
+        </Card>
+
+        {/* 8. GURO CORPORATE / B2B UNATTRIBUTED SPEND */}
+        <Card className="p-6 flex flex-col items-center text-center justify-between">
+          <div className="w-full h-36 flex items-center justify-center">
+            <svg viewBox="0 0 240 130" className="w-full h-full max-w-[240px]" aria-hidden>
+              <circle cx="120" cy="66" r="54" fill="var(--surface-2)" />
+
+              {/* Corporate Building / Briefcase Block (40%) */}
+              <g transform="translate(44, 24)">
+                <rect x="16" y="0" width="24" height="10" rx="3" fill="none" stroke="var(--warn)" strokeWidth="3.5" />
+                <rect x="0" y="10" width="56" height="62" rx="8" fill="var(--warn)" />
+                <text x="28" y="40" textAnchor="middle" fontSize="15" fontWeight="800" fill="var(--on-accent)">
+                  {stats.guroB2bPct}%
+                </text>
+                <text x="28" y="54" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--on-accent)">
+                  CORP / B2B
+                </text>
+                <text x="28" y="84" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ink)">
+                  GURO-GU
+                </text>
+              </g>
+
+              {/* Personal Wallet (60%) */}
+              <g transform="translate(124, 38)">
+                <rect x="0" y="6" width="66" height="48" rx="8" fill="var(--accent)" />
+                <text x="33" y="30" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--on-accent)">
+                  {100 - stats.guroB2bPct}%
+                </text>
+                <text x="33" y="43" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="var(--on-accent)">
+                  PERSONAL
+                </text>
+              </g>
+            </svg>
+          </div>
+
+          <p className="mt-3 text-[0.9375rem] font-semibold text-ink leading-snug">
+            {stats.guroB2bPct}% of Guro spend is non-personal — driven by corporate IT cards.
+          </p>
+        </Card>
+
+        {/* 9. Q4 COMPUTER PEAK vs Q3 MOBILE/APPLIANCES */}
+        <Card className="p-6 flex flex-col items-center text-center justify-between">
+          <div className="w-full h-36 flex items-center justify-center">
+            <svg viewBox="0 0 240 130" className="w-full h-full max-w-[240px]" aria-hidden>
+              <circle cx="120" cy="66" r="54" fill="var(--surface-2)" />
+
+              {stats.compQShares.map((pct, i) => {
+                const isPeak = i === 3;
+                const h = Math.max(24, pct * 2.3);
+                const x = 44 + i * 40;
+                const y = 96 - h;
+                return (
+                  <g key={`q-${i + 1}`}>
+                    <rect
+                      x={x}
+                      y={y}
+                      width="28"
+                      height={h}
+                      rx="5"
+                      fill={isPeak ? 'var(--pos)' : 'var(--neutral-data)'}
+                      opacity={isPeak ? 1 : 0.72}
+                    />
+                    <text
+                      x={x + 14}
+                      y={y - 6}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="800"
+                      fill={isPeak ? 'var(--pos)' : 'var(--muted)'}
+                    >
+                      {pct}%
+                    </text>
+                    <text
+                      x={x + 14}
+                      y="112"
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="700"
+                      fill={isPeak ? 'var(--ink)' : 'var(--muted)'}
+                    >
+                      Q{i + 1}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          <p className="mt-3 text-[0.9375rem] font-semibold text-ink leading-snug">
+            Computers peaked in Q4 all 5 years (2021–2025, avg {stats.compQShares[3]}%); Mobile &amp; Appliances vary (Q3 5-yr avg {stats.mobQ3Pct}%).
           </p>
         </Card>
       </div>

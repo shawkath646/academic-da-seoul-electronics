@@ -219,11 +219,8 @@ export const AggregateIllusionSection: React.FC<AggregateIllusionProps> = ({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <h3 className="text-base font-semibold text-ink">
-              Yongsan Sensitivity Simulator (Simpson’s Paradox)
+              Yongsan Sensitivity
             </h3>
-            <p className="mt-0.5 text-xs text-muted">
-              Toggle Yongsan-gu to see one district flip the citywide sign:
-            </p>
 
             {/* 3 Notebook Sensitivity Presets */}
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -336,11 +333,6 @@ export const AggregateIllusionSection: React.FC<AggregateIllusionProps> = ({
             chartMode === 'histogram'
               ? 'H1 YoY Sales Change Distribution'
               : 'Top 6 Gains vs. Top 6 Losses (Click Bar to Inspect)'
-          }
-          subtitle={
-            chartMode === 'histogram'
-              ? '66.2% within ±₩2B · steep left tail (−₩46.74B)'
-              : 'Extreme matched-pair movers'
           }
           right={
             <Segmented
@@ -627,17 +619,16 @@ export const TransactionsVsSalesSection: React.FC<{
           </div>
         </div>
 
-        {/* Qualification Rules & Thresholds Strip */}
-        <div className="mt-3 rounded-lg border border-line bg-surface-2/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        {/* Qualification Thresholds Strip */}
+        <div className="mt-3 rounded-lg border border-line bg-surface-2/80 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-semibold text-ink mr-1">Qualification Thresholds (All 3 required):</span>
-            <Tag tone="pos">Q1 Gain &gt; ₩0</Tag>
-            <Tag tone="pos">Q2 Gain &gt; ₩0</Tag>
+            <span className="font-semibold text-ink mr-1">Pass Rule (all 3):</span>
+            <Tag tone="pos">Q1 &gt; ₩0</Tag>
+            <Tag tone="pos">Q2 &gt; ₩0</Tag>
             <Tag tone="pos">Txns &gt; 0</Tag>
           </div>
           <span className="text-muted num">
-            No fixed won cap · Lowest qualified: <strong className="text-ink">+₩175M</strong> H1 gain ·{' '}
-            <strong className="text-ink">+287</strong> txns
+            Min qualified: <strong className="text-ink">+₩175M</strong> · <strong className="text-ink">+287</strong> txns
           </span>
         </div>
 
@@ -1074,16 +1065,11 @@ export const ScreeningSection: React.FC<{ data: SeoulDataSet }> = ({ data }) => 
 
       {/* Visual Jump-Driver Cards Below the Qualifying List */}
       <div className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <Newspaper className="h-4 w-4 text-accent" />
-            <h3 className="text-base font-semibold text-ink">
-              Why These Candidates Jumped (News &amp; Data Check)
-            </h3>
-          </div>
-          <span className="text-xs text-muted">
-            Green = verified retail context · Amber = unconfirmed local driver
-          </span>
+        <div className="flex items-center gap-2 mb-3">
+          <Newspaper className="h-4 w-4 text-accent" />
+          <h3 className="text-base font-semibold text-ink">
+            Why These Candidates Jumped
+          </h3>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

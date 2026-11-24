@@ -275,9 +275,6 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
     >
       {/* Preset Scenario Bar */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted mr-1">
-          Presets:
-        </span>
         {presets.map((pr) => (
           <button
             key={pr.label}
@@ -444,10 +441,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
           </div>
 
           <Card as="figure" className="p-5">
-            <CardHeader
-              title="Break-Even Analysis Curve"
-              subtitle="Revenue vs. Total Cost (Fixed + COGS)"
-            />
+            <CardHeader title="Break-Even Analysis Curve" />
             <div className="mt-3 h-72 sm:h-80 w-full">
               <canvas ref={breakEvenChartRef} />
             </div>

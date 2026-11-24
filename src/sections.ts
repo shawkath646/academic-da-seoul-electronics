@@ -15,6 +15,7 @@ export const SECTIONS: SectionMeta[] = [
   { id: 'screening', label: '74-pair screen', chapter: 'Business Perspective' },
   { id: 'head-to-head', label: 'Head-to-head', chapter: 'Business Perspective' },
   { id: 'simulator', label: 'Pop-up simulator', chapter: 'Business Perspective' },
+  { id: 'forecast', label: 'AI sales forecast', chapter: 'Business Perspective' },
 ];
 
 export const sectionIndex = (id: string) => SECTIONS.findIndex((s) => s.id === id);

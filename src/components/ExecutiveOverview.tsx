@@ -195,33 +195,20 @@ export const HeroQuestionSection: React.FC<{ data: SeoulDataSet }> = ({ data }) 
       aria-labelledby="overview-title"
       className="scroll-mt-16 pt-6 pb-10 sm:pt-8 sm:pb-12 border-b border-line"
     >
-      {/* Metadata Eyebrow */}
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted mb-3">
-        <span className="num font-mono font-semibold text-accent">01</span>
-        <span className="h-px w-5 bg-line-strong" aria-hidden />
-        <span className="eyebrow">Dataset Main Overview · OA-22176 (2021 Q1 – 2026 Q2)</span>
-      </div>
+      {/* Main Title & Category Filter */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1
+            id="overview-title"
+            className="text-[1.75rem] sm:text-[2.25rem] lg:text-[2.5rem] font-semibold tracking-tight leading-[1.12]"
+          >
+            Seoul Electronics Retail Analytics
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-muted">
+            Seoul Open Data OA-22176 · 2021 Q1 – 2026 Q2
+          </p>
+        </div>
 
-      {/* Main Title & Dual-Perspective Intro */}
-      <div>
-        <h1
-          id="overview-title"
-          className="text-[1.75rem] sm:text-[2.25rem] lg:text-[2.5rem] font-semibold tracking-tight leading-[1.12]"
-        >
-          Seoul Electronics Retail Analytics
-        </h1>
-        <p className="mt-2 text-sm sm:text-base text-body">
-          Six years of Seoul consumer electronics activity — explored from the{' '}
-          <strong className="font-semibold text-ink">Customer Perspective</strong> (busyness &amp; spending) and the{' '}
-          <strong className="font-semibold text-ink">Business Perspective</strong> (pop-up site selection).
-        </p>
-      </div>
-
-      {/* Category Filter + 4 Dynamic Dataset KPIs */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Scope:
-        </span>
         <Segmented
           label="Filter overview dataset category"
           size="sm"
@@ -310,10 +297,7 @@ export const ThreeTrapsSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
         {/* Trap 1 */}
         <Card as="article" className="p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <Tag tone="neg">Trap 01 · Size Bias</Tag>
-              <span className="num text-xs font-semibold text-neg">−₩46.74B</span>
-            </div>
+            <Tag tone="neg">Trap 01 · Size Bias</Tag>
             <h3 className="mt-2.5 text-base font-semibold text-ink">“Biggest Market” Trap</h3>
             <p className="mt-1.5 text-sm text-body">
               <strong className="text-ink">Yongsan-gu</strong> is the largest hub, yet fell{' '}
@@ -347,10 +331,7 @@ export const ThreeTrapsSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
         {/* Trap 2 */}
         <Card as="article" className="p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <Tag tone="warn">Trap 02 · Simpson’s Paradox</Tag>
-              <span className="num text-xs font-semibold text-pos">43 / 74 Grew</span>
-            </div>
+            <Tag tone="warn">Trap 02 · Simpson’s Paradox</Tag>
             <h3 className="mt-2.5 text-base font-semibold text-ink">Aggregate Illusion</h3>
             <p className="mt-1.5 text-sm text-body">
               City total fell <strong className="num text-warn">−2.12% (−₩40.22B)</strong>, masking that{' '}
@@ -373,10 +354,7 @@ export const ThreeTrapsSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
         {/* Trap 3 */}
         <Card as="article" className="p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <Tag tone="info">Trap 03 · Small Base</Tag>
-              <span className="num text-xs font-semibold text-pos">+₩26.13B #1</span>
-            </div>
+            <Tag tone="info">Trap 03 · Small Base</Tag>
             <h3 className="mt-2.5 text-base font-semibold text-ink">Percentage Growth Trap</h3>
             <p className="mt-1.5 text-sm text-body">
               Eunpyeong jumped <strong className="num text-ink">+{eunpyeong?.sales_growth_pct.toLocaleString('en-US')}%</strong> from{' '}
@@ -570,20 +548,16 @@ export const HeadToHeadSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
 
   const renderSideCard = (
     districtName: string,
-    pair: typeof pairA,
-    roleLabel: string
+    pair: typeof pairA
   ) => {
     const tone = !pair ? 'neutral' : pair.qualifies ? 'pos' : pair.sales_gain < 0 ? 'neg' : 'neutral';
     return (
       <Card tone={tone} className="p-5 sm:p-6 flex flex-col justify-between">
         <div>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="eyebrow">{roleLabel}</div>
-              <h3 className="mt-1 text-xl font-semibold text-ink">
-                {districtName} · {shortCategory(compCat)}
-              </h3>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold text-ink">
+              {districtName} · {shortCategory(compCat)}
+            </h3>
             {pair?.qualifies ? (
               <Tag tone="pos" solid={pair.pilot_rank === 1}>
                 #{pair.pilot_rank} Qualified
@@ -749,7 +723,6 @@ export const HeadToHeadSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
         <Card as="figure" className="p-5">
           <CardHeader
             title={`${shortDistrict(distA)} (${shortCategory(compCat)}): 6-Year H1 Sales`}
-            subtitle="Q1 + Q2 combined (2021–2026)"
           />
           <div className="mt-4 h-72 sm:h-80 w-full">
             <canvas ref={historyChartRef} />
@@ -759,7 +732,6 @@ export const HeadToHeadSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
         <Card as="figure" className="p-5">
           <CardHeader
             title="Volume Effect vs. Ticket Effect (H1 YoY)"
-            subtitle="Δ Transactions vs. Δ Spend per transaction"
           />
           <div className="mt-4 h-72 sm:h-80 w-full">
             <canvas ref={decompChartRef} />
@@ -769,8 +741,8 @@ export const HeadToHeadSection: React.FC<{ data: SeoulDataSet }> = ({ data }) =>
 
       {/* Direct Comparison Cards */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {renderSideCard(distA, pairA, distA === WINNER ? 'Primary Candidate' : 'Candidate A')}
-        {renderSideCard(distB, pairB, distB === LEGACY ? 'Legacy Benchmark' : 'Benchmark B')}
+        {renderSideCard(distA, pairA)}
+        {renderSideCard(distB, pairB)}
       </div>
 
       {/* Backup Option Callout */}

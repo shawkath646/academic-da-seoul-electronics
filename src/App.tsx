@@ -18,6 +18,7 @@ import {
   TransactionsVsSalesSection,
 } from './components/MatchedPairsAnalysis';
 import { TycoonSimulator } from './components/TycoonSimulator';
+import { ForecastSection } from './components/ForecastSection';
 import { ShopperFactsSection } from './components/ShopperFacts';
 
 function PerspectiveDivider({
@@ -179,6 +180,15 @@ function StoryWorkspace({ initialView = 'story' }: { initialView?: 'story' | 'da
               setMargin={setSimMargin}
               marketShare={simMarketShare}
               setMarketShare={setSimMarketShare}
+            />
+
+            {/* 10 · Fast Native TS AI Sales Forecast & Feature Figure */}
+            <ForecastSection
+              data={seoulData}
+              district={simDistrict}
+              setDistrict={setSimDistrict}
+              category={simCategory}
+              setCategory={setSimCategory}
             />
           </main>
         </div>

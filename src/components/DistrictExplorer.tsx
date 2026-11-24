@@ -168,23 +168,19 @@ export const DistrictExplorer: React.FC<DistrictExplorerProps> = ({
           size="sm"
         />
 
-        <div className="flex items-center gap-2 text-xs">
-          <label className="font-semibold text-muted" htmlFor="district-jump-select">
-            District:
-          </label>
-          <select
-            id="district-jump-select"
-            value={selectedDistrict}
-            onChange={(e) => setSelectedDistrict(e.target.value)}
-            className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
-          >
-            {data.districts.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          id="district-jump-select"
+          aria-label="Select Seoul district"
+          value={selectedDistrict}
+          onChange={(e) => setSelectedDistrict(e.target.value)}
+          className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
+        >
+          {data.districts.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Main Split: Geographic Map (7 cols) + Instant-Glance District Card (5 cols) */}
@@ -340,10 +336,7 @@ export const DistrictExplorer: React.FC<DistrictExplorerProps> = ({
           {/* 4. Axis-Free Daytime Shopping Meters (6–21h) */}
           {busyness && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-ink">Daytime Shopping Hours</span>
-                <span className="text-muted">Quiet → Busy</span>
-              </div>
+              <div className="text-xs font-semibold text-ink">Daytime Shopping Hours</div>
 
               <div className="space-y-2">
                 {openHourSlots.map((h) => {
@@ -392,7 +385,7 @@ export const DistrictExplorer: React.FC<DistrictExplorerProps> = ({
               <span>
                 {ageSum > 0 && (
                   <>
-                    Top buyers: <strong className="text-ink">{topAge.label} ({topAgePct}%)</strong> ·{' '}
+                    Top: <strong className="text-ink">{topAge.label} ({topAgePct}%)</strong> ·{' '}
                   </>
                 )}
                 {genderSum > 0 && (
