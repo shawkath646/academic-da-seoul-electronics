@@ -107,44 +107,8 @@ export function sumH1(c: CategoryData | undefined, year: number): number {
   return c.quarters.filter((q) => q.q === `${year}1` || q.q === `${year}2`).reduce((s, q) => s + q.sales, 0);
 }
 
-/** First-half (Q1 + Q2) sales for each year in the series. */
-export function h1History(c: CategoryData | undefined): { year: number; sales: number }[] {
-  if (!c) return [];
-  const years = Array.from(new Set(c.quarters.map((q) => +q.q.slice(0, 4)))).sort();
-  return years.map((year) => ({ year, sales: sumH1(c, year) }));
-}
-
 export function quarterLabel(q: string): string {
   return `${q.slice(0, 4)} Q${q.slice(4)}`;
-}
-
-/** Citywide sales per quarter, split by category. */
-export function citywideQuarterly(data: SeoulDataSet) {
-  const quarters = new Set<string>();
-  const byCat: Record<string, Record<string, number>> = {};
-  data.categories.forEach((c) => (byCat[c] = {}));
-  Object.values(data.district_summaries).forEach((d) => {
-    Object.entries(d.categories).forEach(([cat, cd]) => {
-      cd.quarters.forEach((q) => {
-        quarters.add(q.q);
-        byCat[cat][q.q] = (byCat[cat][q.q] || 0) + q.sales;
-      });
-    });
-  });
-  const qs = Array.from(quarters).sort();
-  return { quarters: qs, byCat };
-}
-
-export function grandTotals(data: SeoulDataSet) {
-  let sales = 0;
-  let trans = 0;
-  Object.values(data.district_summaries).forEach((d) =>
-    Object.values(d.categories).forEach((c) => {
-      sales += c.total_sales;
-      trans += c.total_trans;
-    })
-  );
-  return { sales, trans };
 }
 
 export function aggregate(pairs: MatchedPair[]) {

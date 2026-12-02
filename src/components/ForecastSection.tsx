@@ -6,22 +6,18 @@ import { formatPct, shortCategory, shortDistrict } from '../utils/formatters';
 import { useChart } from '../hooks/useChart';
 import { annotations, axis, legend, tooltip } from '../lib/charts';
 import { alpha } from '../theme/theme';
-import { Card, CardHeader, LegendDot, Section, Stat, Tag } from './ui';
+import { Card, CardHeader, LegendDot, Stat, Tag } from './ui';
 
 interface ForecastSectionProps {
   data: SeoulDataSet;
   district: string;
-  setDistrict: (district: string) => void;
   category: string;
-  setCategory: (category: string) => void;
 }
 
 export const ForecastSection: React.FC<ForecastSectionProps> = ({
   data,
   district,
-  setDistrict,
   category,
-  setCategory,
 }) => {
   const catData = data.district_summaries[district]?.categories[category];
   const result = useMemo(() => runSeasonalRidgeForecast(catData), [catData]);
@@ -86,7 +82,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
               tension: 0.15,
             },
             {
-              label: 'Ridge AI Forecast (26Q3–27Q2)',
+              label: 'Ridge Forecast (26Q3–27Q2)',
               data: forecasts,
               borderColor: forecastColor,
               borderDash: [6, 4],
@@ -122,7 +118,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
                   const pt = result.points[ctx.dataIndex];
                   const base = ` ${ctx.dataset.label}: ₩${ctx.parsed.y.toFixed(2)}B`;
                   if (
-                    ctx.dataset.label?.startsWith('Ridge AI') &&
+                    ctx.dataset.label?.startsWith('Ridge Forecast') &&
                     pt?.ciLowBn !== null &&
                     pt?.ciHighBn !== null &&
                     ctx.dataIndex >= 22
@@ -265,9 +261,63 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
     [result]
   );
 
+  // 3. In-Sample Residuals Diagnostic Chart (Observed Quarters)
+  const residualChartRef = useChart(
+    (p) => {
+      const obs = result.points.filter((pt) => pt.residualBn !== null);
+      const labels = obs.map((pt) => pt.label);
+      const vals = obs.map((pt) => pt.residualBn ?? 0);
+
+      return {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Residual (Actual − Fitted ₩B)',
+              data: vals,
+              backgroundColor: vals.map((v) => alpha(v >= 0 ? p.pos : p.neg, 0.78)),
+              borderColor: vals.map((v) => (v >= 0 ? p.pos : p.neg)),
+              borderWidth: 1,
+              borderRadius: 3,
+              maxBarThickness: 18,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: tooltip(p, {
+              callbacks: {
+                label: (ctx: { parsed: { y: number | null } }) => {
+                  const v = ctx.parsed.y ?? 0;
+                  const sign = v >= 0 ? '+' : '−';
+                  return ` Residual: ${sign}₩${Math.abs(v).toFixed(2)}B`;
+                },
+              },
+            }),
+          },
+          scales: {
+            x: axis(p, { grid: false, ticks: { maxTicksLimit: 11 } }),
+            y: axis(p, { title: 'Residual (₩B)' }),
+          },
+        },
+        plugins: [
+          annotations({
+            font: p.font,
+            yLines: [{ value: 0, color: p.lineStrong, width: 1.2 }],
+          }),
+        ],
+      };
+    },
+    [result]
+  );
+
   const relTag =
     result.reliability === 'high'
-      ? { tone: 'pos' as const, label: 'High Stability Fit', icon: <CheckCircle2 className="h-3.5 w-3.5" /> }
+      ? { tone: 'pos' as const, label: 'Exploratory Fit (R² ≥ 0.45)', icon: <CheckCircle2 className="h-3.5 w-3.5" /> }
       : result.reliability === 'moderate'
         ? { tone: 'warn' as const, label: 'Moderate Variance', icon: <ShieldAlert className="h-3.5 w-3.5" /> }
         : { tone: 'neg' as const, label: 'Volatile / Low-N Caution', icon: <AlertTriangle className="h-3.5 w-3.5" /> };
@@ -275,72 +325,29 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
   const topDriver = result.features[0];
 
   return (
-    <Section
-      id="forecast"
-      index={10}
-      chapter="Business Perspective"
-      title="AI sales forecast & feature drivers (2026 Q3 – 2027 Q2)"
-      aside={
-        <Tag tone={relTag.tone} className="px-3 py-1.5 text-xs">
+    <div id="forecast" className="scroll-mt-16 mt-6 pt-6 border-t border-line">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-base sm:text-lg font-semibold text-ink">
+            Seasonal Ridge forecast &amp; feature drivers (2026 Q3 – 2027 Q2)
+          </h3>
+          <p className="text-xs text-muted mt-0.5">
+            Synced to <strong className="text-ink">{district}</strong> · <strong className="text-ink">{category}</strong>
+            {result.reliability === 'volatile' && (
+              <span className="ml-2 text-neg font-medium">— {result.reliabilityNote}</span>
+            )}
+          </p>
+        </div>
+
+        <Tag tone={relTag.tone} className="px-3 py-1 text-xs">
           {relTag.icon}
           <span>{relTag.label}</span>
         </Tag>
-      }
-    >
-      {/* Controls Strip */}
-      <Card className="p-4 mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <select
-            aria-label="Forecast target district"
-            value={district}
-            onChange={(e) => setDistrict(e.target.value)}
-            className="rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 font-semibold text-ink"
-          >
-            {data.districts.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Forecast target category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 font-semibold text-ink"
-          >
-            {data.categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
-
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { label: '#1 Seongdong Comp', d: 'Seongdong-gu', c: 'Computers and Peripherals' },
-              { label: '#2 Gangbuk Appl', d: 'Gangbuk-gu', c: 'Home Appliances' },
-              { label: 'Yongsan Comp', d: 'Yongsan-gu', c: 'Computers and Peripherals' },
-            ].map((q) => (
-              <button
-                key={q.label}
-                type="button"
-                onClick={() => {
-                  setDistrict(q.d);
-                  setCategory(q.c);
-                }}
-                className="rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] font-medium text-ink hover:bg-surface"
-              >
-                {q.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {result.reliability === 'volatile' && (
-          <span className="text-xs text-neg font-medium">{result.reliabilityNote}</span>
-        )}
-      </Card>
+      </div>
 
       {/* 4 Summary Forecast Metrics */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 mb-5">
-        <Card className="p-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 mb-4">
+        <Card className="p-3.5">
           <Stat
             size="md"
             label="Next 4Q Forecast"
@@ -349,7 +356,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
             tone={result.yoyForecastPct >= 0 ? 'pos' : 'neg'}
           />
         </Card>
-        <Card className="p-4">
+        <Card className="p-3.5">
           <Stat
             size="md"
             label="Peak Quarter"
@@ -357,7 +364,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
             sub={`80% CI: ₩${result.peakFutureQ.ciLowBn.toFixed(1)}–${result.peakFutureQ.ciHighBn.toFixed(1)}B`}
           />
         </Card>
-        <Card className="p-4">
+        <Card className="p-3.5">
           <Stat
             size="md"
             label="Backtest Error"
@@ -366,7 +373,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
             tone={result.reliability === 'high' ? 'pos' : result.reliability === 'moderate' ? 'warn' : 'neg'}
           />
         </Card>
-        <Card className="p-4">
+        <Card className="p-3.5">
           <Stat
             size="md"
             label="Top Driver"
@@ -378,30 +385,45 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
       </div>
 
       {/* Main Split: Forecast Trajectory (7 cols) + Feature Drivers Figure (5 cols) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card as="figure" className="lg:col-span-7 p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Card as="figure" className="lg:col-span-7 p-4 sm:p-5">
           <CardHeader
             title={`${shortDistrict(district)} · ${shortCategory(category)}: Actuals & Forecast`}
+            subtitle="Exploratory seasonal Ridge scenario (forecastModel.ts); Slide 25 compares against a seasonal-naive baseline."
           />
-          <div className="mt-4 h-72 sm:h-84 w-full">
+          <div className="mt-3 h-68 sm:h-76 w-full">
             <canvas ref={forecastChartRef} />
           </div>
         </Card>
 
-        <Card as="figure" className="lg:col-span-5 p-5 flex flex-col justify-between">
+        <Card as="figure" className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <CardHeader title="Feature Drivers (%)" />
-            <div className="mt-2.5 flex flex-wrap items-center gap-4 text-xs">
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
               <LegendDot color="var(--pos)" label="Lifts Forecast" />
               <LegendDot color="var(--neg)" label="Drags Forecast" />
               <LegendDot color="var(--series-2)" label="Seasonal Swing" />
             </div>
-            <div className="mt-3 h-64 sm:h-72 w-full">
+            <div className="mt-2.5 h-60 sm:h-68 w-full">
               <canvas ref={featureChartRef} />
             </div>
           </div>
         </Card>
       </div>
-    </Section>
+
+      {/* Model Diagnostics: Residual Check & Extrapolation Caveat */}
+      <Card as="figure" className="mt-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardHeader
+            title="In-Sample Residual Diagnostics (Actual − Fitted)"
+            subtitle="Balanced residuals near ₩0 indicate seasonality & trend are captured; strong patterns warn of structural breaks."
+          />
+          <Tag tone="warn">Extrapolation Risk (26Q3–27Q2): 80% CI widens past observed data</Tag>
+        </div>
+        <div className="mt-2.5 h-36 w-full">
+          <canvas ref={residualChartRef} />
+        </div>
+      </Card>
+    </div>
   );
 };

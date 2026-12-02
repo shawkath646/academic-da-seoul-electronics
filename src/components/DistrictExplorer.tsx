@@ -154,7 +154,7 @@ export const DistrictExplorer: React.FC<DistrictExplorerProps> = ({
   return (
     <Section
       id="market"
-      index={2}
+      index={1}
       chapter="Customer Perspective"
       title="Seoul 25-district map & shopper busyness"
     >

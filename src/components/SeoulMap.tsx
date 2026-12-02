@@ -64,7 +64,7 @@ export const SeoulMap: React.FC<SeoulMapProps> = ({
           viewBox="0 0 800 620"
           role="img"
           aria-label="Interactive map of Seoul's 25 autonomous districts"
-          className="w-full h-auto max-h-[580px]"
+          className="w-full h-auto max-h-145"
           onMouseLeave={() => setHoveredDistrict(null)}
         >
           <defs>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Briefcase, Database, List, Moon, Sun, Users, X } from 'lucide-react';
+import { Briefcase, List, Moon, Sun, Users, X } from 'lucide-react';
 import { SECTIONS, sectionIndex, type SectionMeta } from '../sections';
 import { scrollToSection } from '../hooks/useActiveSection';
 import { useTheme } from '../theme/theme';
@@ -7,7 +7,6 @@ import { Button } from './ui';
 import { cx } from '../utils/formatters';
 
 const CHAPTERS: SectionMeta['chapter'][] = [
-  'Overview',
   'Customer Perspective',
   'Business Perspective',
 ];
@@ -16,11 +15,9 @@ const CHAPTERS: SectionMeta['chapter'][] = [
 
 interface TopBarProps {
   activeSection: string;
-  activeView: 'story' | 'datalab';
-  onChangeView: (view: 'story' | 'datalab', targetSection?: string) => void;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ activeSection, activeView, onChangeView }) => {
+export const TopBar: React.FC<TopBarProps> = ({ activeSection }) => {
   const { theme, toggleTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const currentIdx = Math.max(0, sectionIndex(activeSection));
@@ -29,31 +26,26 @@ export const TopBar: React.FC<TopBarProps> = ({ activeSection, activeView, onCha
   return (
     <>
       <header className="no-print sticky top-0 z-40 border-b border-line bg-paper/92 backdrop-blur-md">
-        <div className="mx-auto flex h-13 max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-13 max-w-380 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            {activeView === 'story' && (
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open section index"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface-2 lg:hidden"
-              >
-                <List className="h-4 w-4 text-accent" />
-                <span className="num font-mono">{String(currentIdx + 1).padStart(2, '0')}</span>
-                <span className="max-w-[9.5rem] truncate sm:max-w-[14rem]">{current.label}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open section index"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface-2 lg:hidden"
+            >
+              <List className="h-4 w-4 text-accent" />
+              <span className="num font-mono">{String(currentIdx + 1).padStart(2, '0')}</span>
+              <span className="max-w-[9.5rem] truncate sm:max-w-[14rem]">{current.label}</span>
+            </button>
 
             <a
               href="#overview"
               onClick={(e) => {
                 e.preventDefault();
-                onChangeView('story', 'overview');
+                scrollToSection('overview');
               }}
-              className={cx(
-                'min-w-0 items-baseline gap-2',
-                activeView === 'story' ? 'hidden lg:flex' : 'flex'
-              )}
+              className="hidden lg:flex min-w-0 items-baseline gap-2"
             >
               <span className="font-display text-[0.9375rem] font-semibold tracking-tight text-ink truncate">
                 Seoul Electronics Retail Analytics
@@ -67,11 +59,11 @@ export const TopBar: React.FC<TopBarProps> = ({ activeSection, activeView, onCha
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => onChangeView('story', 'group-customer')}
+              onClick={() => scrollToSection('group-customer')}
               title="Jump to Customer Perspective"
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
-                activeView === 'story' && current.chapter === 'Customer Perspective'
+                current.chapter === 'Customer Perspective'
                   ? 'border-accent bg-accent-soft text-accent font-semibold'
                   : 'border-line bg-surface text-ink hover:bg-surface-2'
               )}
@@ -82,32 +74,17 @@ export const TopBar: React.FC<TopBarProps> = ({ activeSection, activeView, onCha
 
             <button
               type="button"
-              onClick={() => onChangeView('story', 'group-business')}
+              onClick={() => scrollToSection('group-business')}
               title="Jump to Business Perspective"
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
-                activeView === 'story' && current.chapter === 'Business Perspective'
+                current.chapter === 'Business Perspective'
                   ? 'border-accent bg-accent-soft text-accent font-semibold'
                   : 'border-line bg-surface text-ink hover:bg-surface-2'
               )}
             >
               <Briefcase className="h-3.5 w-3.5" />
               <span>Business</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onChangeView(activeView === 'datalab' ? 'story' : 'datalab')}
-              title="Open Raw Data & EDA Lab"
-              className={cx(
-                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
-                activeView === 'datalab'
-                  ? 'border-accent bg-accent-soft text-accent font-semibold'
-                  : 'border-line bg-surface text-ink hover:bg-surface-2'
-              )}
-            >
-              <Database className="h-3.5 w-3.5" />
-              <span>Data Lab</span>
             </button>
 
             <Button

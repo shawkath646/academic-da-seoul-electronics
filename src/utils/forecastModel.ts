@@ -5,6 +5,7 @@ export interface QuarterPoint {
   code: string;
   label: string;
   actualBn: number | null;
+  residualBn: number | null;
   backtestBn: number | null;
   forecastBn: number | null;
   ciLowBn: number | null;
@@ -207,6 +208,10 @@ export function runSeasonalRidgeForecast(catData: CategoryData | undefined): For
       Math.cos((2 * Math.PI * r.qNum) / 4),
     ])
   );
+  const fittedMap = new Map<number, number>();
+  obsRows.forEach((r, idx) => {
+    fittedMap.set(r.t, preds[idx]);
+  });
   const yActuals = obsRows.map((r) => r.salesBn);
   const yBar = yActuals.reduce((a, b) => a + b, 0) / yActuals.length;
   const ssTot = yActuals.reduce((s, v) => s + (v - yBar) ** 2, 0);
@@ -255,10 +260,15 @@ export function runSeasonalRidgeForecast(catData: CategoryData | undefined): For
   const histPoints: QuarterPoint[] = ALL_HIST_CODES.map((code, idx) => {
     const rec = qByCode.get(code);
     const bt = backtestMap.get(idx);
+    const fitted = fittedMap.get(idx);
+    const actualBn = rec ? +(rec.sales / 1e9).toFixed(3) : null;
+    const residualBn =
+      rec && fitted !== undefined ? +(rec.sales / 1e9 - fitted).toFixed(3) : null;
     return {
       code,
       label: quarterLabel(code),
-      actualBn: rec ? +(rec.sales / 1e9).toFixed(3) : null,
+      actualBn,
+      residualBn,
       backtestBn: bt !== undefined ? +bt.toFixed(3) : null,
       forecastBn: null,
       ciLowBn: null,
@@ -298,6 +308,7 @@ export function runSeasonalRidgeForecast(catData: CategoryData | undefined): For
       code,
       label: quarterLabel(code),
       actualBn: null,
+      residualBn: null,
       backtestBn: null,
       forecastBn: +pred.toFixed(3),
       ciLowBn: +Math.max(0, pred - halfWidth).toFixed(3),

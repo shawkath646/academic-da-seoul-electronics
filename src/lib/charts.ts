@@ -1,8 +1,7 @@
 import { Chart, registerables, type Plugin, type ChartType, type Scale } from 'chart.js';
-import { BoxPlotController, BoxAndWiskers } from '@sgratzl/chartjs-chart-boxplot';
 import type { Palette } from '../theme/theme';
 
-Chart.register(...registerables, BoxPlotController, BoxAndWiskers);
+Chart.register(...registerables);
 
 /* ------------------------------------------------------------------
    Shared option builders – keep every chart visually consistent.

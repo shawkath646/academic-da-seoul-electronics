@@ -273,7 +273,7 @@ export const LegendDot: React.FC<{ color: string; label: React.ReactNode; shape?
   <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-body">
     <span
       aria-hidden
-      className={cx(shape === 'dot' && 'h-2.5 w-2.5 rounded-full', shape === 'square' && 'h-2.5 w-2.5 rounded-[3px]', shape === 'line' && 'h-0.5 w-4 rounded')}
+      className={cx(shape === 'dot' && 'h-2.5 w-2.5 rounded-full', shape === 'square' && 'h-2.5 w-2.5 rounded-0.75', shape === 'line' && 'h-0.5 w-4 rounded')}
       style={{ background: color }}
     />
     {label}

@@ -28,6 +28,7 @@ interface TycoonSimulatorProps {
   setMargin: (margin: number) => void;
   marketShare: number;
   setMarketShare: (marketShare: number) => void;
+  children?: React.ReactNode;
 }
 
 export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
@@ -44,6 +45,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
   setMargin,
   marketShare,
   setMarketShare,
+  children,
 }) => {
   const districtSummary = data.district_summaries[district];
   const catSummary = districtSummary?.categories[category];
@@ -248,7 +250,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
       },
     },
     {
-      label: 'Slide 31 Benchmark (₩3M / 25%)',
+      label: 'Slide 37 Break-Even Scale (₩3M / 25%)',
       apply: () => {
         setDistrict('Seongdong-gu');
         setCategory('Computers and Peripherals');
@@ -263,9 +265,10 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
   return (
     <Section
       id="simulator"
-      index={9}
+      index={4}
       chapter="Business Perspective"
-      title="Pop-up break-even simulator"
+      title="Pop-up break-even & seasonal Ridge forecast"
+      lede="Select a target district and category once to test store break-even economics alongside its 4-quarter Ridge forecast."
       aside={
         <Tag tone={verdict.tone} className="px-3 py-1.5 text-sm">
           {verdict.icon}
@@ -273,66 +276,63 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
         </Tag>
       }
     >
-      {/* Preset Scenario Bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {presets.map((pr) => (
-          <button
-            key={pr.label}
-            type="button"
-            onClick={pr.apply}
-            className="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-2"
+      {/* Shared Market Selector + Preset Scenario Bar */}
+      <Card className="mb-4 p-3.5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <label htmlFor="sim-district" className="font-semibold text-muted">
+            Target:
+          </label>
+          <select
+            id="sim-district"
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+            className="rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 font-semibold text-ink"
           >
-            {pr.label}
-          </button>
-        ))}
-      </div>
+            {data.districts.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+
+          <select
+            id="sim-category"
+            aria-label="Product Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 font-semibold text-ink"
+          >
+            {data.categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {presets.map((pr) => (
+            <button
+              key={pr.label}
+              type="button"
+              onClick={pr.apply}
+              className="rounded-md border border-line-strong bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-surface"
+            >
+              {pr.label}
+            </button>
+          ))}
+        </div>
+      </Card>
 
       {/* Main Split: Operating Assumptions (4 cols) + Financial Output & Break-Even Curve (8 cols) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
         {/* Left: Controls */}
-        <Card className="lg:col-span-4 p-5 space-y-4">
+        <Card className="lg:col-span-4 p-4 sm:p-5 space-y-4">
           <div className="border-b border-line pb-2.5">
             <h3 className="text-base font-semibold text-ink">Operating Inputs</h3>
             <p className="text-xs text-muted mt-0.5 num">
               {shortDistrict(district)} demand: {formatWonPlain(monthlyDistrictSales)}/mo
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div>
-              <label htmlFor="sim-district" className="block text-xs font-medium text-muted mb-1">
-                Target District
-              </label>
-              <select
-                id="sim-district"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink"
-              >
-                {data.districts.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="sim-category" className="block text-xs font-medium text-muted mb-1">
-                Product Category
-              </label>
-              <select
-                id="sim-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink"
-              >
-                {data.categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
           <Slider
@@ -440,14 +440,16 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
             </Card>
           </div>
 
-          <Card as="figure" className="p-5">
+          <Card as="figure" className="p-4 sm:p-5">
             <CardHeader title="Break-Even Analysis Curve" />
-            <div className="mt-3 h-72 sm:h-80 w-full">
+            <div className="mt-2.5 h-64 sm:h-72 w-full">
               <canvas ref={breakEvenChartRef} />
             </div>
           </Card>
         </div>
       </div>
+
+      {children}
     </Section>
   );
 };
