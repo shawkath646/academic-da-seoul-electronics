@@ -74,19 +74,19 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
   const safetyBufferPct = ((projectedMonthlySales - breakEvenSales) / breakEvenSales) * 100;
 
   let verdict: { label: string; tone: Tone; icon: React.ReactNode } = {
-    label: 'High Risk · Deficit Projected',
+    label: 'High Risk · Estimated Operating Loss',
     tone: 'neg',
     icon: <AlertCircle className="h-4 w-4" />,
   };
   if (netProfit > 0 && safetyBufferPct >= 20) {
     verdict = {
-      label: 'Green Light · Viable Pilot Buffer',
+      label: 'Promising Location Based on Current Estimates',
       tone: 'pos',
       icon: <CheckCircle2 className="h-4 w-4" />,
     };
   } else if (netProfit > 0) {
     verdict = {
-      label: 'Borderline · Thin Safety Margin',
+      label: 'Borderline · Small Margin Above Costs',
       tone: 'warn',
       icon: <ShieldAlert className="h-4 w-4" />,
     };
@@ -106,7 +106,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
       data: {
         datasets: [
           {
-            label: 'Total Revenue',
+            label: 'Total Sales Revenue',
             data: [],
             borderColor: p.pos,
             borderWidth: 2.3,
@@ -114,7 +114,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
             pointHoverRadius: 4,
           },
           {
-            label: 'Total Cost (Fixed + COGS)',
+            label: 'Total Costs (Fixed + Product Costs)',
             data: [],
             borderColor: p.neg,
             borderWidth: 2.3,
@@ -122,7 +122,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
             pointHoverRadius: 4,
           },
           {
-            label: 'Fixed Overhead (Rent + Staff)',
+            label: 'Monthly Fixed Costs (Rent + Staff)',
             data: [],
             borderColor: p.warn,
             borderDash: [5, 5],
@@ -141,7 +141,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
           tooltip: tooltip(p, {
             callbacks: {
               title: (items: { parsed: { x: number | null } }[]) =>
-                `Monthly Sales: ₩${(items[0]?.parsed.x ?? 0).toFixed(1)}M`,
+                `Monthly Store Sales: ₩${(items[0]?.parsed.x ?? 0).toFixed(1)}M`,
               label: (ctx: { dataset: { label?: string }; parsed: { y: number | null } }) =>
                 ` ${ctx.dataset.label}: ₩${(ctx.parsed.y ?? 0).toFixed(2)}M`,
             },
@@ -152,14 +152,14 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
             type: 'linear',
             min: 0,
             max: 30,
-            title: 'Monthly Store Sales Volume (₩ Million)',
+            title: 'Monthly Store Sales (₩ Million)',
             ticks: {
               callback: (val: string | number) => `₩${val}M`,
             },
           }),
           y: axis(p, {
             min: 0,
-            title: 'Monthly Revenue & Costs (₩ Million)',
+            title: 'Monthly Revenue and Costs (₩ Million)',
             ticks: {
               callback: (val: string | number) => `₩${val}M`,
             },
@@ -202,13 +202,13 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
         color: palette.muted,
         dash: [4, 4],
         width: 1.3,
-        label: `Break-even ₩${beM.toFixed(1)}M`,
+        label: `Break-Even ₩${beM.toFixed(1)}M`,
       },
       {
         value: projM,
         color: netProfit >= 0 ? palette.pos : palette.neg,
         width: 1.8,
-        label: `Projected ₩${projM.toFixed(1)}M`,
+        label: `Estimated Sales ₩${projM.toFixed(1)}M`,
       },
     ];
 
@@ -250,7 +250,7 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
       },
     },
     {
-      label: 'Slide 37 Break-Even Scale (₩3M / 25%)',
+      label: 'Reference Break-Even Scenario (₩3M / 25%)',
       apply: () => {
         setDistrict('Seongdong-gu');
         setCategory('Computers and Peripherals');
@@ -265,10 +265,10 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
   return (
     <Section
       id="simulator"
-      index={4}
-      chapter="Business Perspective"
-      title="Pop-up break-even & seasonal Ridge forecast"
-      lede="Select a target district and category once to test store break-even economics alongside its 4-quarter Ridge forecast."
+      index={3}
+      chapter="Business Opportunities"
+      title="Pop-up Store Profitability & Future Sales"
+      lede="Select a district and product category once to estimate store profitability and view future sales predictions. All estimates depend on your chosen rent, staff costs, profit percentage, and market share."
       aside={
         <Tag tone={verdict.tone} className="px-3 py-1.5 text-sm">
           {verdict.icon}
@@ -276,11 +276,11 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
         </Tag>
       }
     >
-      {/* Shared Market Selector + Preset Scenario Bar */}
+      {/* Shared District Selector + Preset Scenarios */}
       <Card className="mb-4 p-3.5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <label htmlFor="sim-district" className="font-semibold text-muted">
-            Target:
+            Selected District:
           </label>
           <select
             id="sim-district"
@@ -324,116 +324,139 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
         </div>
       </Card>
 
-      {/* Main Split: Operating Assumptions (4 cols) + Financial Output & Break-Even Curve (8 cols) */}
+      {/* Main Split: Cost & Sales Settings (4 cols) + Profitability Results & Chart (8 cols) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
         {/* Left: Controls */}
         <Card className="lg:col-span-4 p-4 sm:p-5 space-y-4">
           <div className="border-b border-line pb-2.5">
-            <h3 className="text-base font-semibold text-ink">Operating Inputs</h3>
+            <h3 className="text-base font-semibold text-ink">Business Cost and Sales Settings</h3>
             <p className="text-xs text-muted mt-0.5 num">
-              {shortDistrict(district)} demand: {formatWonPlain(monthlyDistrictSales)}/mo
+              {shortDistrict(district)} Local Market Sales: {formatWonPlain(monthlyDistrictSales)}/month
             </p>
           </div>
 
           <Slider
-            label="Monthly Pop-Up Rent"
+            label="Monthly Store Rent"
             value={rent}
             min={1500000}
             max={20000000}
             step={500000}
             onChange={setRent}
             display={formatWonPlain(rent)}
-            minLabel="₩1.5M (Alleyway)"
-            maxLabel="₩20M (Prime Flagship)"
+            minLabel="₩1.5M (Lower-Rent Location)"
+            maxLabel="₩20M (Premium Store Location)"
           />
 
           <Slider
-            label="Staffing & Utilities"
+            label="Staff and Utility Costs"
             value={staff}
             min={1500000}
             max={12000000}
             step={500000}
             onChange={setStaff}
             display={formatWonPlain(staff)}
-            minLabel="₩1.5M (Lean Solo)"
-            maxLabel="₩12M (Full Crew)"
+            minLabel="₩1.5M (Minimal Staffing)"
+            maxLabel="₩12M (Full Staffing Team)"
           />
 
-          <Slider
-            label="Product Gross Margin"
-            value={margin}
-            min={10}
-            max={50}
-            step={1}
-            onChange={setMargin}
-            display={`${margin}%`}
-            minLabel="10% (Commodity)"
-            maxLabel="50% (High-Margin Accessories)"
-          />
+          <div title="The percentage of product sales revenue remaining after paying for the products themselves.">
+            <Slider
+              label="Profit Percentage on Product Sales"
+              value={margin}
+              min={10}
+              max={50}
+              step={1}
+              onChange={setMargin}
+              display={`${margin}%`}
+              minLabel="10% (Lower-Margin Products)"
+              maxLabel="50% (Higher-Profit Accessories)"
+            />
+            <p className="mt-1 text-[11px] text-muted leading-snug">
+              Share of sales kept after paying for the products themselves.
+            </p>
+          </div>
 
-          <Slider
-            label="Local Market Capture"
-            value={marketShare}
-            min={0.1}
-            max={3.0}
-            step={0.1}
-            onChange={setMarketShare}
-            display={`${marketShare.toFixed(1)}%`}
-            minLabel="0.1% of district"
-            maxLabel="3.0% of district"
-          />
+          <div title="The percentage of total local market sales that the store is expected to capture.">
+            <Slider
+              label="Expected Share of Local Market"
+              value={marketShare}
+              min={0.1}
+              max={3.0}
+              step={0.1}
+              onChange={setMarketShare}
+              display={`${marketShare.toFixed(1)}%`}
+              minLabel="0.1% of district sales"
+              maxLabel="3.0% of district sales"
+            />
+            <p className="mt-1 text-[11px] text-muted leading-snug">
+              Estimated share of {shortDistrict(district)} sales this pop-up captures.
+            </p>
+          </div>
         </Card>
 
-        {/* Right: Metrics + Break-Even Curve */}
+        {/* Right: Metrics + Break-Even Chart */}
         <div className="lg:col-span-8 space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Card className="p-3.5">
               <Stat
-                label="Fixed Overhead"
+                label="Monthly Fixed Costs"
                 value={formatWonPlain(fixedCosts)}
-                sub="Rent + Staff"
+                sub="Monthly rent + staff & utilities"
                 size="sm"
               />
             </Card>
-            <Card className="p-3.5">
+            <Card
+              className="p-3.5"
+              title="The amount of monthly sales needed to cover the store's operating costs. At this point, the store is not making a profit or a loss."
+            >
               <Stat
-                label="Break-Even Sales"
+                label="Sales Needed to Cover Costs"
                 value={formatWonPlain(breakEvenSales)}
-                sub={`@ ${margin}% margin`}
+                sub={`Break-even at ${margin}% product profit`}
                 tone="info"
                 size="sm"
               />
             </Card>
-            <Card className="p-3.5">
+            <Card
+              className="p-3.5"
+              title="The approximate number of daily transactions needed to reach the break-even point."
+            >
               <Stat
-                label="Daily Txn Hurdle"
+                label="Customers Needed Per Day"
                 value={`${breakEvenDailyTrans} / day`}
-                sub={`@ ${formatWonPlain(avgTicket)} avg`}
+                sub={`At ${formatWonPlain(avgTicket)} average purchase`}
                 size="sm"
               />
             </Card>
             <Card className="p-3.5">
               <Stat
-                label="Projected Sales"
+                label="Estimated Monthly Sales"
                 value={formatWonPlain(projectedMonthlySales)}
-                sub={`${marketShare.toFixed(1)}% share`}
+                sub={`Assuming ${marketShare.toFixed(1)}% market share`}
                 size="sm"
               />
             </Card>
-            <Card tone={netProfit >= 0 ? 'pos' : 'neg'} className="p-3.5">
+            <Card
+              tone={netProfit >= 0 ? 'pos' : 'neg'}
+              className="p-3.5"
+              title="The estimated amount remaining after product costs and fixed operating expenses are deducted from sales, based on the current assumptions."
+            >
               <Stat
-                label="Est. Monthly Net"
+                label="Estimated Monthly Operating Profit"
                 value={formatWon(netProfit, false)}
-                sub="After fixed costs"
+                sub="Depends on cost & sales settings"
                 tone={netProfit >= 0 ? 'pos' : 'neg'}
                 size="sm"
               />
             </Card>
-            <Card className="p-3.5">
+            <Card
+              className="p-3.5"
+              title="Shows how much estimated sales exceed the minimum amount needed to cover costs."
+            >
               <Stat
-                label="Safety Buffer"
+                label="How Far Sales Are Above Break-Even"
                 value={`${safetyBufferPct >= 0 ? '+' : '−'}${Math.abs(safetyBufferPct).toFixed(1)}%`}
-                sub="vs. break-even"
+                sub="Safety buffer vs. break-even"
                 tone={safetyBufferPct >= 0 ? 'pos' : 'neg'}
                 size="sm"
               />
@@ -441,7 +464,10 @@ export const TycoonSimulator: React.FC<TycoonSimulatorProps> = ({
           </div>
 
           <Card as="figure" className="p-4 sm:p-5">
-            <CardHeader title="Break-Even Analysis Curve" />
+            <CardHeader
+              title="Sales Revenue vs. Store Costs"
+              subtitle="Where the green sales line rises above the red cost line is the break-even point."
+            />
             <div className="mt-2.5 h-64 sm:h-72 w-full">
               <canvas ref={breakEvenChartRef} />
             </div>

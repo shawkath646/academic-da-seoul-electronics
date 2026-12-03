@@ -353,40 +353,40 @@ export function runSeasonalRidgeForecast(catData: CategoryData | undefined): For
   const rawFeatureDefs = [
     {
       id: 'lag_sales',
-      label: 'Prior-Year Anchor (Lag-4)',
-      description: 'Observed sales in the matching quarter 1 year earlier (₩B)',
+      label: 'Last Year Sales (Same Quarter)',
+      description: 'Actual sales recorded in the matching quarter one year earlier (₩B)',
       mag: Math.abs(wLagSales),
       impact: wLagSales * avgFutureZ[2],
       isCycle: false,
     },
     {
       id: 'regime',
-      label: 'Recent Momentum (2024–26)',
-      description: 'Post-2024 trajectory shift capturing store openings, exits & rebounds',
+      label: 'Recent Sales Trend (2024–26)',
+      description: 'Recent growth or decline since 2024 caused by store openings, closures, or recoveries',
       mag: Math.abs(wRegime),
       impact: wRegime * avgFutureZ[1],
       isCycle: false,
     },
     {
       id: 'trend',
-      label: '22-Quarter Linear Trend',
-      description: 'Multi-year structural expansion or contraction since 2021 Q1',
+      label: 'Overall Sales Trend (22 Qtrs)',
+      description: 'Long-term upward or downward direction in sales since the first quarter of 2021',
       mag: Math.abs(wTrend),
       impact: wTrend * avgFutureZ[0],
       isCycle: false,
     },
     {
       id: 'seasonality',
-      label: 'Q1–Q4 Seasonal Cycle',
-      description: 'Peak quarterly seasonal swing across Q1–Q4 cycles',
+      label: 'Regular Seasonal Changes',
+      description: 'Typical seasonal ups and downs across Spring, Summer, Autumn, and Winter quarters',
       mag: wSeason,
       impact: seasonAmplitude,
       isCycle: true,
     },
     {
       id: 'lag_tx',
-      label: 'Foot Traffic Anchor (Txns)',
-      description: 'Matching prior-year transaction volume signal',
+      label: 'Last Year Customer Activity',
+      description: 'Number of customer transactions in the matching quarter one year earlier',
       mag: Math.abs(wLagTx),
       impact: wLagTx * avgFutureZ[3],
       isCycle: false,
@@ -412,16 +412,16 @@ export function runSeasonalRidgeForecast(catData: CategoryData | undefined): For
     .sort((a, b) => b.weightPct - a.weightPct);
 
   let reliability: 'high' | 'moderate' | 'volatile' = 'high';
-  let reliabilityNote = 'Smooth seasonal fit with strong 4-quarter holdout tracking.';
+  let reliabilityNote = 'Smooth seasonal pattern with consistent tracking during unseen historical data testing.';
   if (obsRows.length < 18) {
     reliability = 'volatile';
-    reliabilityNote = `Sparse series (${obsRows.length}/22 quarters present) — treat projection cautiously.`;
+    reliabilityNote = `Limited history (${obsRows.length}/22 quarters available) — treat future sales estimates cautiously.`;
   } else if (holdoutMapePct !== null && holdoutMapePct > 35) {
     reliability = 'volatile';
-    reliabilityNote = `High holdout variance (${holdoutMapePct.toFixed(0)}% MAPE) due to structural shock or tiny base.`;
+    reliabilityNote = `Large variation in past testing (${holdoutMapePct.toFixed(0)}% average error) due to sudden market changes or very small starting sales.`;
   } else if ((holdoutMapePct !== null && holdoutMapePct > 18) || rSquared < 0.45) {
     reliability = 'moderate';
-    reliabilityNote = 'Moderate quarter-to-quarter noise; check 80% confidence range.';
+    reliabilityNote = 'Moderate quarter-to-quarter ups and downs; check the 80% prediction range.';
   }
 
   return {

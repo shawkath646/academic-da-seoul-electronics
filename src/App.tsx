@@ -6,10 +6,7 @@ import { ThemeProvider } from './theme/ThemeProvider';
 import { useActiveSection } from './hooks/useActiveSection';
 import { SectionRail, TopBar } from './components/Navigation';
 import { DistrictExplorer } from './components/DistrictExplorer';
-import {
-  AggregateIllusionSection,
-  ScreeningSection,
-} from './components/MatchedPairsAnalysis';
+import { ScreeningSection } from './components/MatchedPairsAnalysis';
 import { TycoonSimulator } from './components/TycoonSimulator';
 import { ForecastSection } from './components/ForecastSection';
 
@@ -52,10 +49,6 @@ function StoryWorkspace() {
   const [selectedDistrict, setSelectedDistrict] = useState<string>('Seongdong-gu');
   const [selectedCategory, setSelectedCategory] = useState<string>('Computers and Peripherals');
 
-  // Matched-Pairs Yongsan Sensitivity State
-  const [includeYongsanComputers, setIncludeYongsanComputers] = useState<boolean>(true);
-  const [includeYongsanOthers, setIncludeYongsanOthers] = useState<boolean>(true);
-
   // Pop-Up Break-Even Simulator State
   const [simDistrict, setSimDistrict] = useState<string>('Seongdong-gu');
   const [simCategory, setSimCategory] = useState<string>('Computers and Peripherals');
@@ -85,20 +78,20 @@ function StoryWorkspace() {
                 Seoul Electronics Retail Analytics
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-muted">
-                Interactive Companion · Seoul Open Data OA-22176 · 2021 Q1 – 2026 Q2
+                Interactive Presentation Companion · Seoul Open Data OA-22176 · First Quarter 2021 – Second Quarter 2026
               </p>
             </header>
 
-            {/* GROUP 1 · CUSTOMER PERSPECTIVE */}
+            {/* GROUP 1 · CUSTOMER SHOPPING BEHAVIOR */}
             <PerspectiveDivider
               id="group-customer"
-              groupLabel="Group 01 · Customer Perspective"
+              groupLabel="Group 01 · Customer Shopping Behavior"
               title="Where, when & how Seoul shoppers buy"
-              subtitle="Interactive district map, busyness & chill hours"
+              subtitle="Shopping activity across Seoul's 25 districts, busiest & quietest shopping hours"
               icon={<Users className="h-4 w-4" />}
             />
 
-            {/* 01 · District Map & Shopper Busyness */}
+            {/* 01 · Shopping Activity Across Seoul's 25 Districts */}
             <DistrictExplorer
               data={seoulData}
               selectedDistrict={selectedDistrict}
@@ -107,28 +100,19 @@ function StoryWorkspace() {
               setSelectedCategory={setSelectedCategory}
             />
 
-            {/* GROUP 2 · BUSINESS PERSPECTIVE */}
+            {/* GROUP 2 · BUSINESS OPPORTUNITIES */}
             <PerspectiveDivider
               id="group-business"
-              groupLabel="Group 02 · Business Perspective"
+              groupLabel="Group 02 · Business Opportunities"
               title="Where should Seoul’s next electronics pop-up go?"
-              subtitle="Live sensitivity switches, 74-market explorer, break-even simulator & Ridge forecast"
+              subtitle="Explore 74 district and product markets, test store profitability & predict future sales"
               icon={<Briefcase className="h-4 w-4" />}
             />
 
-            {/* 02 · Yongsan Sensitivity */}
-            <AggregateIllusionSection
-              data={seoulData}
-              includeYongsanComputers={includeYongsanComputers}
-              setIncludeYongsanComputers={setIncludeYongsanComputers}
-              includeYongsanOthers={includeYongsanOthers}
-              setIncludeYongsanOthers={setIncludeYongsanOthers}
-            />
-
-            {/* 03 · 74-Pair Explorer & Candidate Drivers */}
+            {/* 02 · 74-Pair Explorer & Candidate Drivers */}
             <ScreeningSection data={seoulData} />
 
-            {/* 04 · Pop-Up Break-Even & Seasonal Ridge Forecast */}
+            {/* 03 · Pop-Up Break-Even & Seasonal Ridge Forecast */}
             <TycoonSimulator
               data={seoulData}
               district={simDistrict}

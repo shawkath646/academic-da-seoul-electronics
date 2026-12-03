@@ -47,7 +47,8 @@ export const Card: React.FC<{
   className?: string;
   as?: 'div' | 'article' | 'figure';
   tone?: Tone;
-}> = ({ children, className, as = 'div', tone }) => {
+  title?: string;
+}> = ({ children, className, as = 'div', tone, title }) => {
   const Tag = as;
   const toneCls =
     tone === 'pos' || tone === 'accent'
@@ -55,7 +56,11 @@ export const Card: React.FC<{
       : tone === 'neg'
         ? 'border-neg/40'
         : 'border-line';
-  return <Tag className={cx('rounded-xl border bg-surface shadow-card', toneCls, className)}>{children}</Tag>;
+  return (
+    <Tag title={title} className={cx('rounded-xl border bg-surface shadow-card', toneCls, className)}>
+      {children}
+    </Tag>
+  );
 };
 
 export const CardHeader: React.FC<{
@@ -118,13 +123,21 @@ const tagTone: Record<Tone, string> = {
   info: 'bg-surface-2 text-series-2 border-line',
 };
 
-export const Tag: React.FC<{ tone?: Tone; children: React.ReactNode; className?: string; solid?: boolean }> = ({
+export const Tag: React.FC<{
+  tone?: Tone;
+  children: React.ReactNode;
+  className?: string;
+  solid?: boolean;
+  title?: string;
+}> = ({
   tone = 'neutral',
   children,
   className,
   solid,
+  title,
 }) => (
   <span
+    title={title}
     className={cx(
       'inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold',
       solid ? 'bg-accent text-on-accent border-transparent' : tagTone[tone],

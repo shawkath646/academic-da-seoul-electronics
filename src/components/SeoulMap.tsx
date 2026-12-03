@@ -44,16 +44,16 @@ export const SeoulMap: React.FC<SeoulMapProps> = ({
 
   return (
     <Card as="figure" className="p-4 sm:p-5 flex flex-col justify-between select-none">
-      {/* Header & Choropleth Legend */}
+      {/* Header & Legend */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line">
         <h3 className="text-base font-semibold text-ink">
-          Seoul 25 Districts · {selectedCategory === 'Overall' ? 'All Electronics' : shortCategory(selectedCategory)}
+          Shopping Activity Across Seoul&apos;s 25 Districts · {selectedCategory === 'Overall' ? 'All Electronics' : shortCategory(selectedCategory)}
         </h3>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <LegendDot color="var(--pos)" label="Lead" />
-          <LegendDot color="var(--qual)" label="Qualified" />
-          <LegendDot color="var(--neg)" label="Contraction" />
+          <LegendDot color="var(--pos)" label="Top Pick" />
+          <LegendDot color="var(--qual)" label="Growing Market" />
+          <LegendDot color="var(--neg)" label="Sales Decline" />
           <LegendDot color="var(--map-base)" label="Other" />
         </div>
       </div>
@@ -239,11 +239,14 @@ export const SeoulMap: React.FC<SeoulMapProps> = ({
       {/* Footer Summary Strip (shows hovered district inline without covering the map) */}
       <figcaption className="mt-1 pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <div className="flex items-center gap-2">
-          <span>Selected:</span>
+          <span>Selected District:</span>
           <strong className="font-semibold text-ink">{selectedDistrict}</strong>
           {selectedPair && (
-            <span className={selectedPair.sales_gain >= 0 ? 'num font-medium text-pos' : 'num font-medium text-neg'}>
-              ({formatWon(selectedPair.sales_gain)} YoY)
+            <span
+              title="Sales change in the first half of 2026 compared with the first half of 2025"
+              className={selectedPair.sales_gain >= 0 ? 'num font-medium text-pos' : 'num font-medium text-neg'}
+            >
+              ({formatWon(selectedPair.sales_gain)} compared with last year)
             </span>
           )}
         </div>
@@ -251,9 +254,9 @@ export const SeoulMap: React.FC<SeoulMapProps> = ({
         {hoveredDistrict ? (
           <div className="flex flex-wrap items-center gap-2 num">
             <span>
-              Hover: <strong className="text-ink">{hoveredDistrict}</strong>
+              Preview: <strong className="text-ink">{hoveredDistrict}</strong>
             </span>
-            <span>· {formatKRW(hoveredH1Sales)}</span>
+            <span title="Sales in the first half of 2026">· {formatKRW(hoveredH1Sales)} (First Half of 2026)</span>
             {hoveredPair && (
               <span className={hoveredPair.sales_gain >= 0 ? 'text-pos font-medium' : 'text-neg font-medium'}>
                 ({formatWon(hoveredPair.sales_gain)})
@@ -261,12 +264,12 @@ export const SeoulMap: React.FC<SeoulMapProps> = ({
             )}
             {hoveredBusyness && (
               <span>
-                · {hoveredBusyness.peakDay.label} peak / {hoveredBusyness.chillDay.label} chill
+                · {hoveredBusyness.peakDay.label} busiest / {hoveredBusyness.chillDay.label} quietest
               </span>
             )}
           </div>
         ) : (
-          <span>Click any district</span>
+          <span>Click any district to inspect</span>
         )}
       </figcaption>
     </Card>

@@ -11,6 +11,11 @@ const CHAPTERS: SectionMeta['chapter'][] = [
   'Business Perspective',
 ];
 
+const CHAPTER_LABELS: Record<SectionMeta['chapter'], string> = {
+  'Customer Perspective': 'Customer Shopping Behavior',
+  'Business Perspective': 'Business Opportunities',
+};
+
 /* ------------------------------------------------------------------ Sticky Top Bar */
 
 interface TopBarProps {
@@ -51,7 +56,7 @@ export const TopBar: React.FC<TopBarProps> = ({ activeSection }) => {
                 Seoul Electronics Retail Analytics
               </span>
               <span className="hidden sm:inline text-xs text-muted">
-                OA-22176 · 2021 Q1 – 2026 Q2
+                Seoul Open Data OA-22176 · 2021 – First Half 2026
               </span>
             </a>
           </div>
@@ -60,7 +65,7 @@ export const TopBar: React.FC<TopBarProps> = ({ activeSection }) => {
             <button
               type="button"
               onClick={() => scrollToSection('group-customer')}
-              title="Jump to Customer Perspective"
+              title="Jump to Customer Shopping Behavior"
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
                 current.chapter === 'Customer Perspective'
@@ -69,13 +74,13 @@ export const TopBar: React.FC<TopBarProps> = ({ activeSection }) => {
               )}
             >
               <Users className="h-3.5 w-3.5" />
-              <span>Customer</span>
+              <span>Shopping Behavior</span>
             </button>
 
             <button
               type="button"
               onClick={() => scrollToSection('group-business')}
-              title="Jump to Business Perspective"
+              title="Jump to Business Opportunities"
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
                 current.chapter === 'Business Perspective'
@@ -157,7 +162,7 @@ const SectionList: React.FC<{ activeSection: string; onSelect: (id: string) => v
       const items = SECTIONS.filter((s) => s.chapter === chapter);
       return (
         <div key={chapter}>
-          <div className="eyebrow mb-1.5 px-2 text-[10px]">{chapter}</div>
+          <div className="eyebrow mb-1.5 px-2 text-[10px]">{CHAPTER_LABELS[chapter]}</div>
           <ul className="space-y-0.5">
             {items.map((sec) => {
               const idx = sectionIndex(sec.id) + 1;
